@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ code }} &mdash; CineWex{% endblock %}
+
+{% block content %}
+<div class="shell" style="--accent: #ff4d6d">
+  <div class="empty-state error-state">
+    <p class="empty-emoji" aria-hidden="true">&#127871;</p>
+    <h1>{{ code }}</h1>
+    <p>{{ message }}</p>
+
+    {% if is_config_error %}
+      {# Everyone hits this the first time, so the fix is right here. #}
+      <div class="setup-hint">
+        <p>Set up your TMDB credentials:</p>
+        <ol>
+          <li>Create a free account at <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org/signup</a>.</li>
+          <li>Copy <code>.env.example</code> to <code>.env</code>.</li>
+          <li>Paste your API Read Access Token into <code>TMDB_ACCESS_TOKEN</code>.</li>
+          <li>Restart the server.</li>
+        </ol>
+      </div>
+    {% endif %}
+
+    <a class="btn btn-load" href="{{ url_for('pages.frontpage') }}">Back to the frontpage</a>
+  </div>
+</div>
+{% endblock %}

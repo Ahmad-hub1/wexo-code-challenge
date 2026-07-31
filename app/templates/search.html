@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% set accent = '#3fb8ff' %}
+
+{% block title %}&ldquo;{{ query }}&rdquo; &mdash; CineWex{% endblock %}
+
+{% block content %}
+<div class="shell" style="--accent: #3fb8ff">
+  <header class="listing-head">
+    <h1>Results for &ldquo;{{ query }}&rdquo;</h1>
+    <p class="count-large">{{ '{:,}'.format(result.total_results) }} {{ media_labels[media_type] | lower }} found</p>
+    <nav class="media-switch inline" aria-label="Search in">
+      {% for value, label in media_labels.items() %}
+        <a href="{{ url_for('pages.search', q=query, media=value) }}"
+           class="pill {{ 'is-active' if media_type == value }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+
+  {% if result['items'] %}
+    <div class="card-grid">
+      {% for item in result['items'] %}
+        {% include "partials/card.html" with context %}
+      {% endfor %}
+    </div>
+    {% include "partials/pagination.html" with context %}
+  {% else %}
+    <div class="empty-state">
+      <p class="empty-emoji" aria-hidden="true">&#128373;</p>
+      <h2>No matches</h2>
+      <p>Try a different spelling, or switch between movies and series.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

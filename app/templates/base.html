@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CineWex{% endblock %}</title>
+  <meta name="description" content="{% block description %}Browse movies and series by genre, dig into the details and build your own wishlist.{% endblock %}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127916;</text></svg>">
+  <link rel="preconnect" href="https://image.tmdb.org">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{{ url_for('pages.frontpage') }}">
+        <span class="brand-mark">&#127916;</span>
+        <span class="brand-name">Cine<em>Wex</em></span>
+      </a>
+
+      <nav class="media-switch" aria-label="Media type">
+        {% for value, label in media_labels.items() %}
+          <a href="{{ url_for('pages.frontpage', media=value) }}"
+             class="pill {{ 'is-active' if current_media == value }}"
+             {{ 'aria-current=page' if current_media == value }}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+
+      <form class="search" action="{{ url_for('pages.search') }}" method="get" role="search">
+        <input type="search" name="q" placeholder="Search titles&hellip;" aria-label="Search titles"
+               value="{{ query if query is defined else '' }}" required>
+        <input type="hidden" name="media" value="{{ current_media }}">
+        <button type="submit" aria-label="Search">&#128269;</button>
+      </form>
+
+      <a class="wishlist-link" href="{{ url_for('pages.wishlist_page') }}">
+        <span aria-hidden="true">&#10084;</span>
+        <span class="label">Wishlist</span>
+        <span class="badge" data-wishlist-count {{ 'hidden' if not wishlist_count }}>{{ wishlist_count }}</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <p>Built for the WEXO code challenge. Data and artwork supplied by
+        <a href="https://www.themoviedb.org/" rel="noopener" target="_blank">TMDB</a> &mdash;
+        this product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    </div>
+  </footer>
+
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

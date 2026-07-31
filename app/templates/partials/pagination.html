@@ -1,0 +1,28 @@
+{# Used by the genre pages and by search. #}
+{% if pagination.total > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  {% if pagination.current > 1 %}
+    <a class="page prev" href="{{ page_url(pagination.current - 1) }}" rel="prev">&larr; Prev</a>
+  {% else %}
+    <span class="page prev is-disabled" aria-hidden="true">&larr; Prev</span>
+  {% endif %}
+
+  <ol class="page-numbers">
+    {% for number in pagination.pages %}
+      {% if number is none %}
+        <li><span class="gap" aria-hidden="true">&hellip;</span></li>
+      {% elif number == pagination.current %}
+        <li><span class="page is-current" aria-current="page">{{ number }}</span></li>
+      {% else %}
+        <li><a class="page" href="{{ page_url(number) }}">{{ number }}</a></li>
+      {% endif %}
+    {% endfor %}
+  </ol>
+
+  {% if pagination.current < pagination.total %}
+    <a class="page next" href="{{ page_url(pagination.current + 1) }}" rel="next">Next &rarr;</a>
+  {% else %}
+    <span class="page next is-disabled" aria-hidden="true">Next &rarr;</span>
+  {% endif %}
+</nav>
+{% endif %}

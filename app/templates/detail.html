@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }}{% if item.year %} ({{ item.year }}){% endif %} &mdash; CineWex{% endblock %}
+{% block description %}{{ item.overview | truncate(160) }}{% endblock %}
+
+{% block content %}
+<article class="detail" style="--accent: {{ accent }}">
+
+  {# The atmosphere. It fades out towards the bottom so the text stays readable. #}
+  <div class="backdrop" {% if item.backdrop %}style="background-image: url('{{ item.backdrop }}')"{% endif %} aria-hidden="true"></div>
+
+  <div class="shell detail-inner">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="{{ url_for('pages.frontpage', media=item.media_type) }}">{{ media_labels[item.media_type] }}</a>
+      {% if item.genres %}
+        <span aria-hidden="true">/</span>
+        <a href="{{ url_for('pages.genre', media_type=item.media_type, genre_id=item.genres[0].id) }}">{{ item.genres[0].name }}</a>
+      {% endif %}
+      <span aria-hidden="true">/</span>
+      <span>{{ item.title }}</span>
+    </nav>
+
+    <div class="detail-grid">
+      <div class="detail-poster">
+        {% if item.poster %}
+          <img src="{{ item.poster }}" alt="Poster for {{ item.title }}" width="500" height="750">
+        {% else %}
+          <div class="poster-fallback"><span>{{ item.title[:2] | upper }}</span></div>
+        {% endif %}
+      </div>
+
+      <div class="detail-body">
+        <h1>{{ item.title }}</h1>
+        {% if item.tagline %}<p class="tagline">&ldquo;{{ item.tagline }}&rdquo;</p>{% endif %}
+
+        <ul class="facts">
+          {% if item.year %}<li><strong>{{ item.year }}</strong></li>{% endif %}
+          {% if item.runtime %}<li>{{ item.runtime }} min</li>{% endif %}
+          {% if item.rating %}<li class="fact-rating">&#9733; {{ '%.1f' | format(item.rating) }} <span>({{ '{:,}'.format(item.vote_count) }} votes)</span></li>{% endif %}
+          {% if item.status %}<li>{{ item.status }}</li>{% endif %}
+        </ul>
+
+        {% if item.genres %}
+          <ul class="chips" aria-label="Genres">
+            {% for genre in item.genres %}
+              <li><a class="chip" href="{{ url_for('pages.genre', media_type=item.media_type, genre_id=genre.id) }}">{{ genre.name }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        <div class="detail-actions">
+          <button class="btn btn-wish {{ 'is-active' if is_wishlisted }}"
+                  type="button"
+                  data-wish
+                  data-media-type="{{ item.media_type }}"
+                  data-id="{{ item.id }}"
+                  data-title="{{ item.title }}"
+                  aria-pressed="{{ 'true' if is_wishlisted else'false' }}">
+            <span class="icon" aria-hidden="true">&#10084;</span>
+            <span data-wish-label>{{ 'On your wishlist' if is_wishlisted else'Add to wishlist' }}</span>
+          </button>
+          {% if item.homepage %}
+            <a class="btn btn-ghost" href="{{ item.homepage }}" target="_blank" rel="noopener">Official site</a>
+          {% endif %}
+        </div>
+
+        {% if item.overview %}
+          <h2>Description</h2>
+          <p class="overview">{{ item.overview }}</p>
+        {% endif %}
+
+        {% if item.directors %}
+          <h2>{{ 'Created by' if item.media_type == 'tv' else 'Direction' }}</h2>
+          <ul class="people people-compact">
+            {% for person in item.directors %}
+              <li>
+                <span class="person-name">{{ person.name }}</span>
+                <span class="person-role">{{ person.job }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if item.trailer_key %}
+      {# Just a still until you click it, so we don't pull in YouTube for nothing. #}
+      <section class="trailer" aria-labelledby="trailer-heading">
+        <h2 id="trailer-heading">Trailer</h2>
+        <div class="trailer-frame" data-trailer="{{ item.trailer_key }}">
+          <button type="button" class="trailer-play" aria-label="Play the trailer for {{ item.title }}"
+                  {% if item.backdrop %}style="background-image: url('{{ item.backdrop }}')"{% endif %}>
+            <span class="play-icon" aria-hidden="true">&#9654;</span>
+          </button>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if item.cast %}
+      <section class="cast" aria-labelledby="cast-heading">
+        <h2 id="cast-heading">Actors</h2>
+        <ul class="people">
+          {% for person in item.cast %}
+            <li class="person">
+              {% if person.photo %}
+                <img src="{{ person.photo }}" alt="" loading="lazy" width="185" height="278">
+              {% else %}
+                <div class="person-fallback" aria-hidden="true">{{ person.name[:1] | upper }}</div>
+              {% endif %}
+              <span class="person-name">{{ person.name }}</span>
+              {% if person.character %}<span class="person-role">{{ person.character }}</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

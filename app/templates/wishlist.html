@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Your wishlist &mdash; CineWex{% endblock %}
+
+{% block content %}
+<div class="shell" style="--accent: #ff4d6d">
+  <header class="listing-head">
+    <h1><span class="row-emoji" aria-hidden="true">&#10084;</span> Your wishlist</h1>
+    <p class="count-large" data-wishlist-total>
+      {{ items | length }} {{ 'title' if items | length == 1 else 'titles' }} saved
+    </p>
+  </header>
+
+  {# The script removes cards straight out of here when you unheart them. #}
+  <div class="card-grid" data-wishlist-grid {{ 'hidden' if not items }}>
+    {% for item in items %}
+      {% set accent = accent_for(item.media_type, item.genres[0].id) if item.genres else '#ff4d6d' %}
+      {% include "partials/card.html" with context %}
+    {% endfor %}
+  </div>
+
+  <div class="empty-state" data-wishlist-empty {{ 'hidden' if items }}>
+    <p class="empty-emoji" aria-hidden="true">&#127871;</p>
+    <h2>Nothing saved yet</h2>
+    <p>Tap the heart on any title and it will show up here.</p>
+    <a class="btn btn-load" href="{{ url_for('pages.frontpage') }}">Browse movies</a>
+  </div>
+</div>
+{% endblock %}

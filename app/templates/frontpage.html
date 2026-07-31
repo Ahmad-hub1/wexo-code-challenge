@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% set title_word = media_labels[media_type] %}
+
+{% block title %}CineWex &mdash; {{ title_word }} by genre{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="shell">
+    <p class="hero-kicker">Nine genres. Thousands of titles.</p>
+    <h1>Find your next <span class="gradient-text">favourite {{ 'film' if media_type == 'movie' else 'series' }}</span>.</h1>
+    <p class="hero-sub">Browse by genre, dive into cast and trailers, and keep the good ones on your wishlist.</p>
+  </div>
+</section>
+
+<div class="shell">
+  {% if unavailable %}
+    <p class="notice">
+      {{ unavailable | join(', ') }} {{ 'has' if unavailable | length == 1 else 'have' }}
+      no series equivalent at the data provider, so {{ 'it is' if unavailable | length == 1 else 'they are' }}
+      only shown under <a href="{{ url_for('pages.frontpage', media='movie') }}">Movies</a>.
+    </p>
+  {% endif %}
+
+  {% for row in rows %}
+    {% set accent = row.accent %}
+    <section class="genre-row" style="--accent: {{ row.accent }}" aria-labelledby="genre-{{ row.id }}">
+      <header class="row-head">
+        <h2 id="genre-{{ row.id }}">
+          <span class="row-emoji" aria-hidden="true">{{ row.emoji }}</span>
+          {{ row.label }}
+          <span class="count">{{ '{:,}'.format(row.total_results) }} {{ title_word | lower }}</span>
+        </h2>
+        <a class="btn btn-ghost" href="{{ url_for('pages.genre', media_type=media_type, genre_id=row.id) }}">
+          See all <span aria-hidden="true">&rarr;</span>
+        </a>
+      </header>
+
+      {% if row['items'] %}
+        <div class="card-grid" data-row-grid>
+          {% for item in row['items'] %}
+            {% include "partials/card.html" with context %}
+          {% endfor %}
+        </div>
+
+        {% if row.has_more %}
+          {# Hidden until the script shows it -- without JS you use "See all". #}
+          <div class="row-actions">
+            <button class="btn btn-load" type="button" hidden
+                    data-load-more
+                    data-media-type="{{ media_type }}"
+                    data-genre-id="{{ row.id }}"
+                    data-offset="{{ row['items'] | length }}"
+                    data-limit="{{ row_size }}">
+              Load more
+            </button>
+          </div>
+        {% endif %}
+      {% else %}
+        <p class="empty">No titles found in this genre right now.</p>
+      {% endif %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

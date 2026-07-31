@@ -1,0 +1,27 @@
+{# Every film/serie card on the site comes from here, including the ones
+   "Load more" fetches. #}
+<article class="card" style="--accent: {{ accent | default('#7b5cff') }}">
+  <a class="card-link" href="{{ url_for('pages.detail', media_type=item.media_type, tmdb_id=item.id) }}">
+    <div class="poster">
+      {% if item.poster %}
+        <img src="{{ item.poster }}" alt="Poster for {{ item.title }}" loading="lazy" decoding="async" width="500" height="750">
+      {% else %}
+        <div class="poster-fallback" aria-hidden="true"><span>{{ item.title[:2] | upper }}</span></div>
+      {% endif %}
+      {% if item.rating %}<span class="rating" title="TMDB rating">{{ '%.1f' | format(item.rating) }}</span>{% endif %}
+    </div>
+    <h3 class="card-title">{{ item.title }}</h3>
+    {% if item.year %}<p class="card-meta">{{ item.year }}</p>{% endif %}
+  </a>
+
+  <button class="wish-btn {{ 'is-active' if in_wishlist(item.media_type, item.id) }}"
+          type="button"
+          data-wish
+          data-media-type="{{ item.media_type }}"
+          data-id="{{ item.id }}"
+          data-title="{{ item.title }}"
+          aria-pressed="{{ 'true' if in_wishlist(item.media_type, item.id) else 'false' }}"
+          aria-label="{{ 'Remove ' ~ item.title ~ ' from wishlist' if in_wishlist(item.media_type, item.id) else 'Add ' ~ item.title ~ ' to wishlist' }}">
+    <span aria-hidden="true">&#10084;</span>
+  </button>
+</article>
